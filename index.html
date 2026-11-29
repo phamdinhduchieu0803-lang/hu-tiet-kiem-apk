@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hũ Tiết Kiệm</title>
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ef4444;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 16px;
+            max-width: 480px;
+            margin: 0 auto;
+            padding-bottom: 40px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-top: 8px;
+        }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .balance-card {
+            background: linear-gradient(135deg, #059669, #10b981);
+            border-radius: 20px;
+            padding: 24px 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.25);
+            margin-bottom: 20px;
+        }
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 6px;
+        }
+        .balance-amount {
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .goal-box {
+            background-color: var(--card);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .goal-edit {
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .progress-bg {
+            background-color: #334155;
+            height: 10px;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background-color: var(--primary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+        .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+        }
+        .money-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .money-btn {
+            background-color: var(--card);
+            border: 1px solid #334155;
+            color: var(--text);
+            padding: 16px 8px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+        .money-btn:active {
+            transform: scale(0.95);
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .custom-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .custom-input {
+            flex: 1;
+            background-color: var(--card);
+            border: 1px solid #334155;
+            color: var(--text);
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+        }
+        .custom-input:focus {
+            border-color: var(--primary);
+        }
+        .add-btn {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 0 20px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .add-btn:active {
+            background-color: var(--primary-dark);
+        }
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .reset-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .history-item {
+            background-color: var(--card);
+            padding: 12px 16px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .history-amount {
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .history-date {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .undo-btn {
+            background-color: #334155;
+            color: var(--text);
+            border: none;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.75);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 999;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-box {
+            background-color: var(--card);
+            border: 1px solid #334155;
+            border-radius: 18px;
+            padding: 22px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .modal-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-cancel {
+            background-color: #334155;
+            color: var(--text);
+        }
+        .btn-confirm-danger {
+            background-color: var(--danger);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🐷 HŨ TIẾT KIỆM CÁ NHÂN</h1>
+    </div>
+
+    <div class="balance-card">
+        <div class="balance-label">Tổng tiền hiện có trong hũ</div>
+        <div class="balance-amount" id="totalBalance">0 đ</div>
+    </div>
+
+    <div class="goal-box">
+        <div class="goal-header">
+            <span>Mục tiêu: <strong id="goalText">2.000.000 đ</strong></span>
+            <span class="goal-edit" onclick="editGoal()">Sửa mục tiêu</span>
+        </div>
+        <div class="progress-bg">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+    </div>
+
+    <div class="section-title">Chọn nhanh mức tiền vừa bỏ vào hũ</div>
+    <div class="money-grid">
+        <button class="money-btn" onclick="addMoney(1000)">+1k</button>
+        <button class="money-btn" onclick="addMoney(2000)">+2k</button>
+        <button class="money-btn" onclick="addMoney(5000)">+5k</button>
+        <button class="money-btn" onclick="addMoney(10000)">+10k</button>
+        <button class="money-btn" onclick="addMoney(20000)">+20k</button>
+        <button class="money-btn" onclick="addMoney(50000)">+50k</button>
+        <button class="money-btn" onclick="addMoney(100000)">+100k</button>
+        <button class="money-btn" onclick="addMoney(200000)">+200k</button>
+        <button class="money-btn" onclick="addMoney(500000)">+500k</button>
+        <button class="money-btn" onclick="addMoney(1000000)">+1 Triệu</button>
+    </div>
+
+    <div class="custom-input-group">
+        <input type="number" id="customAmount" class="custom-input" placeholder="Nhập số tiền khác (VD: 15000)">
+        <button class="add-btn" onclick="addCustomMoney()">Bỏ vào</button>
+    </div>
+
+    <div class="history-header">
+        <div class="section-title" style="margin:0;">Lịch sử bỏ hũ</div>
+        <button class="reset-btn" onclick="resetAll()">Đập hũ (Reset)</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+
+    <div class="modal-overlay" id="resetModal">
+        <div class="modal-box">
+            <div class="modal-title">Xác nhận đập hũ?</div>
+            <div class="modal-desc">Hành động này sẽ đưa số dư về <strong>0 đ</strong> và xóa toàn bộ lịch sử bỏ hũ.</div>
+            <div class="modal-actions">
+                <button class="modal-btn btn-cancel" onclick="closeResetModal()">Hủy</button>
+                <button class="modal-btn btn-confirm-danger" onclick="confirmResetAll()">Đập hũ ngay</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let balance = parseInt(localStorage.getItem('piggy_balance')) || 0;
+        let goal = parseInt(localStorage.getItem('piggy_goal')) || 2000000;
+        let history = JSON.parse(localStorage.getItem('piggy_history')) || [];
+
+        function formatVND(num) {
+            return num.toLocaleString('vi-VN') + ' đ';
+        }
+
+        function saveData() {
+            localStorage.setItem('piggy_balance', balance);
+            localStorage.setItem('piggy_goal', goal);
+            localStorage.setItem('piggy_history', JSON.stringify(history));
+        }
+
+        function updateUI() {
+            document.getElementById('totalBalance').innerText = formatVND(balance);
+            document.getElementById('goalText').innerText = formatVND(goal);
+
+            let percent = Math.min((balance / goal) * 100, 100);
+            document.getElementById('progressBar').style.width = percent + '%';
+
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+
+            if (history.length === 0) {
+                historyList.innerHTML = '<div style="text-align:center; color:#64748b; font-size:14px; padding:16px;">Chưa có lần bỏ hũ nào</div>';
+                return;
+            }
+
+            history.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <div>
+                        <div class="history-amount">+${formatVND(item.amount)}</div>
+                        <div class="history-date">${item.date}</div>
+                    </div>
+                    ${index === 0 ? `<button class="undo-btn" onclick="undoLast()">Hoàn tác</button>` : ''}
+                `;
+                historyList.appendChild(div);
+            });
+        }
+
+        function addMoney(amount) {
+            if (amount <= 0) return;
+            balance += amount;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'}) + ' - ' + now.toLocaleDateString('vi-VN');
+
+            history.unshift({ amount: amount, date: timeStr });
+            if (history.length > 30) history.pop();
+
+            saveData();
+            updateUI();
+        }
+
+        function addCustomMoney() {
+            const input = document.getElementById('customAmount');
+            const val = parseInt(input.value);
+            if (!isNaN(val) && val > 0) {
+                addMoney(val);
+                input.value = '';
+            }
+        }
+
+        function undoLast() {
+            if (history.length === 0) return;
+            const lastItem = history.shift();
+            balance = Math.max(0, balance - lastItem.amount);
+            saveData();
+            updateUI();
+        }
+
+        function editGoal() {
+            const newGoal = prompt("Nhập số tiền mục tiêu mới (VNĐ):", goal);
+            if (newGoal !== null && !isNaN(parseInt(newGoal)) && parseInt(newGoal) > 0) {
+                goal = parseInt(newGoal);
+                saveData();
+                updateUI();
+            }
+        }
+
+        function resetAll() {
+            document.getElementById('resetModal').classList.add('show');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.remove('show');
+        }
+
+        function confirmResetAll() {
+            balance = 0;
+            history = [];
+            saveData();
+            updateUI();
+            closeResetModal();
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
